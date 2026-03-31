@@ -1,0 +1,32 @@
+{
+  "ru": {
+    "nav_home": "Главная",
+    "nav_news": "Новости",
+    "main_title": "Кто такой программист?",
+    "card_front_h": "Визуальный инженер",
+    "card_front_p": "Создает интерфейсы. Кнопки, анимации, сайты.",
+    "steps_title": "5 шагов до первой работы",
+    "step1_h": "Выбор направления",
+    "step1_p": "Не пытайся учить всё сразу. Выбери что-то одно."
+  },
+  "en": {
+    "nav_home": "Home",
+    "nav_news": "News",
+    "main_title": "Who is a Programmer?",
+    "card_front_h": "Visual Engineer",
+    "card_front_p": "Creates interfaces. Buttons, animations, websites.",
+    "steps_title": "5 Steps to Your First Job",
+    "step1_h": "Choose Direction",
+    "step1_p": "Don't try to learn everything at once. Pick one."
+  },
+  "tj": {
+    "nav_home": "Асосӣ",
+    "nav_news": "Хабарҳо",
+    "main_title": "Барномасоз кист?",
+    "card_front_h": "Муҳандиси визуалӣ",
+    "card_front_p": "Интерфейсҳо месозад. Тугмаҳо, аниматсия, сайтҳо.",
+    "steps_title": "5 қадам то кори аввал",
+    "step1_h": "Интихоби самт",
+    "step1_p": "Ҳама чизро якбора наомӯзед. Як самтро интихоб кунед."
+  }
+}

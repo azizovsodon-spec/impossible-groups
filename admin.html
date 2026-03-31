@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>ADMIN | Impossible Group</title>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+    
+    <style>
+        :root { --blue: #0066ff; --bg: #f4f4f7; }
+        body { font-family: 'Inter', sans-serif; margin: 0; display: flex; height: 100vh; background: var(--bg); }
+        
+        /* Боковая панель */
+        .sidebar { width: 260px; background: #fff; border-right: 1px solid #e0e0e0; padding: 20px; }
+        .sidebar h2 { color: var(--blue); font-size: 20px; margin-bottom: 30px; }
+        .menu-btn { width: 100%; padding: 12px; margin-bottom: 10px; border: none; background: #f0f0f5; border-radius: 10px; cursor: pointer; text-align: left; font-weight: 600; transition: 0.3s; }
+        .menu-btn:hover, .menu-btn.active { background: var(--blue); color: white; }
+
+        /* Основной контент */
+        .content { flex: 1; padding: 40px; overflow-y: auto; }
+        .section { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); display: none; }
+        .section.active { display: block; }
+        
+        input, textarea, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 10px; font-size: 14px; }
+        button.save-btn { background: var(--blue); color: white; border: none; padding: 12px 25px; border-radius: 10px; cursor: pointer; font-weight: 700; width: 100%; margin-top: 10px; }
+        
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid #eee; }
+        .del-btn { color: red; cursor: pointer; border: none; background: none; font-size: 18px; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>IMPOSSIBLE ADM</h2>
+    <button class="menu-btn active" onclick="openTab('news-sec')">Обновить Новости</button>
+    <button class="menu-btn" onclick="openTab('courses-sec')">Изменить Курсы</button>
+    <button class="menu-btn" onclick="openTab('faq-sec')">Управление FAQ</button>
+</div>
+
+<div class="content">
+    <div id="news-sec" class="section active">
+        <h2>📰 Еженедельные новости</h2>
+        <input type="text" id="n-title" placeholder="Заголовок новости">
+        <textarea id="n-text" rows="4" placeholder="Текст новости..."></textarea>
+        <input type="text" id="n-date" placeholder="Дата (напр. 31 Марта)">
+        <button class="save-btn" onclick="addNews()">Опубликовать новость</button>
+        <div id="news-list"></div>
+    </div>
+
+    <div id="courses-sec" class="section">
+        <h2>🎓 Управление курсами</h2>
+        <input type="text" id="c-name" placeholder="Название (Java, Python...)">
+        <input type="text" id="c-hours" placeholder="Кол-во часов">
+        <select id="c-level">
+            <option>Beginner</option>
+            <option>Middle</option>
+            <option>Advanced</option>
+        </select>
+        <button class="save-btn" onclick="addCourse()">Обновить данные курса</button>
+        <div id="courses-list"></div>
+    </div>
+</div>
+
+<script>
+    // ТВОЙ КОНФИГ FIREBASE (Вставь свой!)
+    const firebaseConfig = {
+        apiKey: "AIzaSyCUsG1MmdAho0WdnDYFUA84B8Q3wEYmKUQ",
+        authDomain: "ig-group-9d7f2.firebaseapp.com",
+        databaseURL: "https://ig-group-9d7f2-default-rtdb.firebaseio.com",
+        projectId: "ig-group-9d7f2",
+        storageBucket: "ig-group-9d7f2.firebasestorage.app",
+        messagingSenderId: "322683127822",
+        appId: "1:322683127822:web:f779cf12428151ad54945f"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // Переключение вкладок
+    function openTab(id) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // ЛОГИКА НОВОСТЕЙ
+    function addNews() {
+        const title = document.getElementById('n-title').value;
+        const text = document.getElementById('n-text').value;
+        const date = document.getElementById('n-date').value;
+        if(title && text) {
+            db.ref('site/news').push({ title, text, date, time: Date.now() });
+            alert("Новость добавлена!");
+        }
+    }
+
+    db.ref('site/news').on('value', snap => {
+        const out = document.getElementById('news-list');
+        out.innerHTML = '<h4>Текущие новости:</h4>';
+        snap.forEach(child => {
+            out.innerHTML += `<div class="list-item"><span>${child.val().title}</span><button class="del-btn" onclick="deleteItem('news','${child.key}')">×</button></div>`;
+        });
+    });
+
+    // ЛОГИКА КУРСОВ
+    function addCourse() {
+        const name = document.getElementById('c-name').value;
+        const hours = document.getElementById('c-hours').value;
+        const level = document.getElementById('c-level').value;
+        if(name && hours) {
+            db.ref('site/courses').push({ name, hours, level });
+            alert("Курс обновлен!");
+        }
+    }
+
+    db.ref('site/courses').on('value', snap => {
+        const out = document.getElementById('courses-list');
+        out.innerHTML = '<h4>Список курсов:</h4>';
+        snap.forEach(child => {
+            out.innerHTML += `<div class="list-item"><span>${child.val().name}</span><button class="del-btn" onclick="deleteItem('courses','${child.key}')">×</button></div>`;
+        });
+    });
+
+    function deleteItem(path, key) {
+        if(confirm("Удалить?")) db.ref('site/' + path + '/' + key).remove();
+    }
+    // Функция мгновенной публикации новости
+function addNews() {
+    const title = document.getElementById('n-title').value;
+    const text = document.getElementById('n-text').value;
+    const date = document.getElementById('n-date').value;
+
+    if(title && text) {
+        // .push() создает уникальный ID и мгновенно рассылает данные всем слушателям
+        db.ref('site/news').push({
+            title: title,
+            text: text,
+            date: date,
+            timestamp: Date.now() // Используем для сортировки (новые сверху)
+        }).then(() => {
+            alert("Опубликовано мгновенно!");
+            // Очищаем поля
+            document.getElementById('n-title').value = "";
+            document.getElementById('n-text').value = "";
+        });
+    }
+}
+</script>
+</body>
+</html>
